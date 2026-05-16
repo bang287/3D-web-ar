@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Interactive 3D WebAR</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.0.0/dist/aframe-extras.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script src="src/ar-config.js?v=2"></script>
+    <script src="src/gesture-transform-controls.js?v=2"></script>
+  </head>
+  <body>
+    <main class="ar-shell">
+      <div class="status-bar" data-ar-ui>
+        <span id="tracking-status">Starting</span>
+        <a
+          id="target-link"
+          class="target-link"
+          href="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.png"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Target
+        </a>
+        <a id="editor-link" class="target-link" href="editor.html">Editor</a>
+      </div>
+
+      <div class="control-panel" data-ar-ui aria-label="3D model controls">
+        <button type="button" data-action="zoom-out" aria-label="Shrink model" title="Shrink">-</button>
+        <button type="button" data-action="rotate-left" aria-label="Rotate model left" title="Rotate left">&lt;</button>
+        <button type="button" data-action="reset" aria-label="Reset model transform" title="Reset">0</button>
+        <button type="button" data-action="rotate-right" aria-label="Rotate model right" title="Rotate right">&gt;</button>
+        <button type="button" data-action="zoom-in" aria-label="Enlarge model" title="Enlarge">+</button>
+      </div>
+
+      <div id="ar-scene-mount"></div>
+      <script src="src/ar-viewer.js?v=2"></script>
+    </main>
+  </body>
+</html>

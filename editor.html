@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AR Studio Editor</title>
+    <link rel="stylesheet" href="editor.css" />
+    <script src="src/ar-config.js"></script>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.0.0/dist/aframe-extras.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="src/editor.js" defer></script>
+  </head>
+  <body>
+    <main class="studio-shell">
+      <header class="studio-topbar">
+        <div class="brand-strip">
+          <span class="brand-name">WebAR Studio</span>
+          <nav class="menu-strip" aria-label="Workspace menu">
+            <button type="button">檔案</button>
+            <button type="button" class="active">視窗</button>
+            <button type="button">幫助</button>
+          </nav>
+        </div>
+
+        <nav class="run-strip" aria-label="Project commands">
+          <a href="index.html" id="open-ar" class="toolbar-command">
+            <i data-lucide="play"></i>
+            <span>執行</span>
+          </a>
+          <button type="button" class="toolbar-command">
+            <i data-lucide="workflow"></i>
+            <span>邏輯</span>
+          </button>
+        </nav>
+
+        <div class="project-title">
+          <strong>2026-05-16-01</strong>
+          <span id="save-state">Draft</span>
+        </div>
+
+        <button type="button" id="save-config" class="save-project">
+          <i data-lucide="save"></i>
+          <span>保存專案</span>
+        </button>
+      </header>
+
+      <section class="workspace-grid">
+        <aside class="left-dock" aria-label="Scene and asset panels">
+          <section class="dock-panel scene-tree-panel">
+            <div class="panel-header">
+              <h2>場景物件</h2>
+              <button type="button" class="icon-button" aria-label="Clear selection" title="Clear selection">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+
+            <ol class="scene-tree">
+              <li class="tree-node active">
+                <button type="button" class="tree-row">
+                  <i data-lucide="box"></i>
+                  <span>AR辨識場景</span>
+                </button>
+                <ol>
+                  <li>
+                    <button type="button" class="tree-row">
+                      <i data-lucide="scan-line"></i>
+                      <span>Image Target</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="tree-row">
+                      <i data-lucide="cuboid"></i>
+                      <span>3D Model</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="tree-row">
+                      <i data-lucide="hand"></i>
+                      <span>Gesture Controls</span>
+                    </button>
+                  </li>
+                </ol>
+              </li>
+            </ol>
+          </section>
+
+          <div class="memory-row">
+            <span>記憶體使用量</span>
+            <strong>總共 0MB</strong>
+          </div>
+
+          <section class="dock-panel asset-library">
+            <div class="asset-tabs" role="tablist" aria-label="Asset categories">
+              <button type="button" class="active">素材庫</button>
+              <button type="button">模組</button>
+              <button type="button">辨識圖</button>
+            </div>
+
+            <button type="button" class="add-asset">
+              <span>新增</span>
+              <i data-lucide="plus"></i>
+            </button>
+
+            <div class="asset-tools" aria-label="Asset tools">
+              <button type="button" class="asset-tool" title="Text">
+                <i data-lucide="type"></i>
+              </button>
+              <button type="button" class="asset-tool" title="Image target">
+                <i data-lucide="image"></i>
+              </button>
+              <button type="button" class="asset-tool" title="3D model">
+                <i data-lucide="box"></i>
+              </button>
+              <button type="button" class="asset-tool" title="Link">
+                <i data-lucide="link"></i>
+              </button>
+            </div>
+
+            <div class="path-row">
+              <i data-lucide="home"></i>
+              <span>Path</span>
+              <button type="button" aria-label="Asset options" title="Asset options">
+                <i data-lucide="menu"></i>
+              </button>
+            </div>
+
+            <div class="asset-grid">
+              <button type="button" class="asset-tile">
+                <span class="asset-folder cyan"><i data-lucide="folder"></i></span>
+                <span>預設素材</span>
+              </button>
+              <button type="button" class="asset-tile active">
+                <span class="asset-thumb" id="target-source-thumb"></span>
+                <span id="target-source-name">Image Target</span>
+              </button>
+              <button type="button" class="asset-tile">
+                <span class="asset-folder blue"><i data-lucide="folder"></i></span>
+                <span>AR水果問</span>
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="scene-workspace" aria-label="3D scene workspace">
+          <div class="viewport-toolbar">
+            <div class="tool-group">
+              <button type="button" class="icon-button active" aria-label="Select" title="Select">
+                <i data-lucide="mouse-pointer-2"></i>
+              </button>
+              <button type="button" class="icon-button" aria-label="Pan" title="Pan">
+                <i data-lucide="hand"></i>
+              </button>
+              <button type="button" class="icon-button" aria-label="Orbit" title="Orbit">
+                <i data-lucide="orbit"></i>
+              </button>
+              <button type="button" id="reset-view" class="icon-button" aria-label="Reset scene" title="Reset scene">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+            <div class="tool-group">
+              <button type="button" id="export-config" class="icon-button" aria-label="Export JSON" title="Export JSON">
+                <i data-lucide="braces"></i>
+              </button>
+              <button type="button" class="mode-button">
+                <i data-lucide="move-3d"></i>
+                <span>3D</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-stage">
+            <div class="stage-crosshair" aria-hidden="true"></div>
+            <div class="stage-badge">Scene</div>
+            <a-scene
+              embedded
+              color-space="sRGB"
+              renderer="colorManagement: true; physicallyCorrectLights"
+              vr-mode-ui="enabled: false"
+              loading-screen="enabled: false"
+            >
+              <a-assets>
+                <img id="preview-target-image" alt="" />
+              </a-assets>
+              <a-camera position="0 0 2.25" look-controls="enabled: false"></a-camera>
+              <a-light type="ambient" intensity="1.15"></a-light>
+              <a-light type="directional" position="0.7 1 1.5" intensity="0.85"></a-light>
+              <a-entity position="0 0 -0.35">
+                <a-plane
+                  id="preview-plane"
+                  src="#preview-target-image"
+                  position="0 0 0"
+                  rotation="0 0 0"
+                ></a-plane>
+                <a-entity id="preview-model-root">
+                  <a-gltf-model id="preview-model" position="0 0 0"></a-gltf-model>
+                </a-entity>
+              </a-entity>
+            </a-scene>
+          </div>
+
+          <footer class="scene-footer">
+            <button type="button" class="scene-tab active">
+              <span>場景</span>
+              <i data-lucide="plus"></i>
+            </button>
+            <div class="timeline-track">
+              <span>Untitled</span>
+              <span class="timeline-dot"></span>
+            </div>
+          </footer>
+        </section>
+
+        <aside class="right-dock" aria-label="Inspector">
+          <nav class="inspector-tabs" aria-label="Inspector tabs">
+            <button type="button" class="active" aria-label="Settings" title="Settings">
+              <i data-lucide="settings"></i>
+            </button>
+            <button type="button" aria-label="Interaction" title="Interaction">
+              <i data-lucide="rotate-3d"></i>
+            </button>
+          </nav>
+
+          <section class="inspector-panel">
+            <div class="panel-header">
+              <h2>Inspector</h2>
+              <span id="selected-object-label">3D Model</span>
+            </div>
+
+            <div class="selected-object">
+              <div class="object-icon">
+                <i data-lucide="cuboid"></i>
+              </div>
+              <div>
+                <strong>3D Model</strong>
+                <span id="model-source-name">scene.gltf</span>
+              </div>
+            </div>
+
+            <details open>
+              <summary>素材來源</summary>
+              <label>
+                Target image
+                <input data-field="targetImageSrc" type="url" autocomplete="off" />
+              </label>
+              <label>
+                Target .mind
+                <input data-field="targetMindSrc" type="url" autocomplete="off" />
+              </label>
+              <label>
+                3D model
+                <input data-field="modelSrc" type="url" autocomplete="off" />
+              </label>
+              <div class="inline-pair">
+                <label>
+                  Width
+                  <input data-field="targetWidth" type="number" step="0.001" />
+                </label>
+                <label>
+                  Height
+                  <input data-field="targetHeight" type="number" step="0.001" />
+                </label>
+              </div>
+              <label>
+                Overlay opacity
+                <input data-field="planeOpacity" type="range" min="0" max="1" step="0.01" />
+              </label>
+            </details>
+
+            <details open>
+              <summary>Transform</summary>
+              <div class="axis-grid">
+                <label>
+                  X
+                  <input data-field="modelPositionX" type="number" step="0.001" />
+                </label>
+                <label>
+                  Y
+                  <input data-field="modelPositionY" type="number" step="0.001" />
+                </label>
+                <label>
+                  Z
+                  <input data-field="modelPositionZ" type="number" step="0.001" />
+                </label>
+              </div>
+              <div class="axis-grid">
+                <label>
+                  RX
+                  <input data-field="modelRotationX" type="number" step="1" />
+                </label>
+                <label>
+                  RY
+                  <input data-field="modelRotationY" type="number" step="1" />
+                </label>
+                <label>
+                  RZ
+                  <input data-field="modelRotationZ" type="number" step="1" />
+                </label>
+              </div>
+              <label>
+                Model scale
+                <input data-field="modelScale" type="number" step="0.001" min="0.0001" />
+              </label>
+              <label class="switch-row">
+                <span>Animation</span>
+                <input data-field="enableAnimation" type="checkbox" />
+              </label>
+            </details>
+
+            <details open>
+              <summary>手勢控制</summary>
+              <div class="inline-pair">
+                <label>
+                  Min
+                  <input data-field="minScale" type="number" step="0.01" min="0.05" />
+                </label>
+                <label>
+                  Max
+                  <input data-field="maxScale" type="number" step="0.01" min="0.1" />
+                </label>
+              </div>
+              <label>
+                Scale step
+                <input data-field="scaleStep" type="number" step="0.01" min="0.01" />
+              </label>
+              <label>
+                Rotation step
+                <input data-field="rotationStep" type="number" step="1" min="1" />
+              </label>
+              <label>
+                Drag speed
+                <input data-field="dragRotateSpeed" type="number" step="0.05" min="0.05" />
+              </label>
+            </details>
+
+            <details>
+              <summary>Export JSON</summary>
+              <textarea id="config-output" readonly spellcheck="false" aria-label="Exported JSON"></textarea>
+            </details>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>

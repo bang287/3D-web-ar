@@ -1,0 +1,7 @@
+cloudflared.exe
+cloudflared*.log
+*.log
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
